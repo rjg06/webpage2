@@ -6,7 +6,6 @@ const result = document.getElementById("result");
 inputImg.addEventListener("change",()=>{
 	const file = inputImg.files[0];
 	displayImage(URL.createObjectURL(file));
-	
 });
 
 
@@ -21,25 +20,31 @@ function displayImage(imgLink){
 	imgView.style.backgroundImage=`url(${imgLink})`;
 	imgView.textContent="";
 	imgView.style.border=0;
-
 }	
 
 	/* const can be reassigned but let can */
 
-function downloadImage(mapdata){
-	const bytes = atob(mapdata.split(",")[1]);  /*base64 to binary*/
+function downloadImage(imageData){
+	const bytes = atob(imageData.split(",")[1]);  /*base64 to binary*/
 	const array = new Uint8Array(bytes.length); /*binary in array*/
 	for (let i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
-	const map = new Blob([array], { type: "image/png" });
-	const downloadImg = document.getElementById("downloadImage");
-	downloadImg.href = URL.createObjectURL(map);
-	downloadImg.download = "deltaferritemap.png";
-	downloadImg.hidden = false;
-	
+	const processedimage = new Blob([array], { type: "image/png" });
+	return (processedimage)
 }
 
+function downloadmap(map){
+	const downloadImg = document.getElementById("downloadmap");
+	downloadImg.href = URL.createObjectURL(map);
+	downloadImg.download = "deltaferritemap.png";
+	downloadImg.hidden = false;	
+}
 
-
+function downloadall(map,image){
+	const downloadImg = document.getElementById("downloadallImage");
+	downloadImg.href = URL.createObjectURL(image);
+	downloadImg.download = "deltaferriteimage.png";
+	downloadImg.hidden = false;	
+}
 
 async function sendImagetobackend() {
     /*async = gives java script a Promise. A Promise is an object representing a result that will be available later.*/ 
@@ -58,7 +63,10 @@ async function sendImagetobackend() {
 
 	
 	displayImage(`data:image/png;base64,${display}`);
-	downloadImage(`data:image/png;base64,${map}`);
+	let maptodownload=downloadImage(`data:image/png;base64,${map}`);
+	let imagedownload=downloadImage(`data:image/png;base64,${display}`);
+	downloadmap(maptodownload);
+	downloadall(maptodownload,imagedownload);
 
 	const percentage = atob(percentageresult).match(/[\d.]+/)[0];
 	result.textContent = `Result: ${Number(percentage).toFixed(2)}%`;
